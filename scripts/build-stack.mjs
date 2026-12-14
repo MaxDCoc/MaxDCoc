@@ -20,51 +20,36 @@ const GROUPS = [
     name: 'Backend',
     items: [
       ['NestJS', 'siNestjs'], ['FastAPI', 'siFastapi'], ['Django', 'siDjango'], ['Fastify', 'siFastify'],
-      ['Express', 'siExpress'], ['Prisma', 'siPrisma'], ['TypeORM', 'siTypeorm'], ['SQLAlchemy', 'siSqlalchemy'],
-      ['Zod', 'siZod'], ['Socket.IO', 'siSocketdotio'], ['.NET', 'siDotnet'], ['JWT', 'siJsonwebtokens'],
+      ['Express', 'siExpress'], ['Prisma', 'siPrisma'], ['RabbitMQ', 'siRabbitmq'],
     ],
   },
   {
     name: 'Web and mobile',
     items: [
-      ['React', 'siReact'], ['Expo', 'siExpo'], ['Next.js', 'siNextdotjs'], ['Svelte', 'siSvelte'], ['Vite', 'siVite'],
-      ['Tailwind CSS', 'siTailwindcss'], ['three.js', 'siThreedotjs'], ['GSAP', 'siGreensock'],
+      ['React', 'siReact'], ['Next.js', 'siNextdotjs'], ['Expo', 'siExpo'], ['Svelte', 'siSvelte'],
+      ['Tailwind CSS', 'siTailwindcss'], ['three.js', 'siThreedotjs'],
     ],
   },
   {
-    name: 'Databases',
+    name: 'Data and AI',
     items: [
-      ['PostgreSQL', 'siPostgresql'], ['TimescaleDB', 'siTimescale'], ['MySQL', 'siMysql'], ['MariaDB', 'siMariadb'],
-      ['SQL Server', null], ['Supabase', 'siSupabase'], ['Redis', 'siRedis'], ['PostGIS', null],
+      ['PostgreSQL', 'siPostgresql'], ['TimescaleDB', 'siTimescale'], ['MySQL', 'siMysql'], ['Redis', 'siRedis'],
+      ['Supabase', 'siSupabase'], ['pandas', 'siPandas'], ['scikit-learn', 'siScikitlearn'], ['Ollama', 'siOllama'],
+      ['Anthropic API', 'siAnthropic'], ['MCP', null],
     ],
   },
   {
     name: 'DevOps',
     items: [
-      ['Docker', 'siDocker'], ['GitHub Actions', 'siGithubactions'], ['Traefik', 'siTraefikproxy'], ['Linux', 'siLinux'],
-      ['Prometheus', 'siPrometheus'], ['Semgrep', null], ['Railway', 'siRailway'], ['Vercel', 'siVercel'], ['Netlify', 'siNetlify'],
+      ['Docker', 'siDocker'], ['GitHub Actions', 'siGithubactions'], ['Linux', 'siLinux'],
+      ['Traefik', 'siTraefikproxy'], ['Prometheus', 'siPrometheus'], ['Semgrep', null], ['Vercel', 'siVercel'],
     ],
   },
   {
-    name: 'IoT and embedded',
+    name: 'Embedded',
     items: [
-      ['ESP32', 'siEspressif'], ['Raspberry Pi Pico', 'siRaspberrypi'], ['MQTT', 'siMqtt'], ['Arduino', 'siArduino'],
-      ['OpenPLC', null], ['CircuitPython', null], ['Blender', 'siBlender'],
-    ],
-  },
-  {
-    name: 'Data, AI and testing',
-    items: [
-      ['pandas', 'siPandas'], ['NumPy', 'siNumpy'], ['scikit-learn', 'siScikitlearn'], ['Jupyter', 'siJupyter'],
-      ['Ollama', 'siOllama'], ['Anthropic API', 'siAnthropic'], ['ECharts', 'siApacheecharts'],
-      ['Power BI', null], ['pytest', 'siPytest'], ['Vitest', 'siVitest'], ['Jest', 'siJest'], ['Playwright', null],
-    ],
-  },
-  {
-    name: 'Workflow',
-    items: [
-      ['n8n', 'siN8n'], ['GoHighLevel', null], ['Scrum', null], ['Git', 'siGit'], ['GitHub', 'siGithub'],
-      ['Jira', 'siJira'], ['Trello', 'siTrello'], ['ClickUp', 'siClickup'],
+      ['ESP32', 'siEspressif'], ['Raspberry Pi Pico', 'siRaspberrypi'], ['MQTT', 'siMqtt'],
+      ['Arduino', 'siArduino'], ['OpenPLC', null], ['Blender', 'siBlender'],
     ],
   },
 ]

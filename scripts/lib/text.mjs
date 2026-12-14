@@ -76,6 +76,24 @@ export function textPath(instance, str, { x = 0, y = 0, size = 16, tracking = 0,
   return { d, width }
 }
 
+/** Greedy word wrap into at most `maxLines` lines; the last one is truncated if needed. */
+export function wrap(instance, str, size, maxWidth, maxLines = 3) {
+  const lines = []
+  let line = ''
+  for (const word of str.split(' ')) {
+    const next = line ? `${line} ${word}` : word
+    if (!line || measure(instance, next, size) <= maxWidth) line = next
+    else {
+      lines.push(line)
+      line = word
+    }
+  }
+  if (line) lines.push(line)
+  if (lines.length <= maxLines) return lines
+  const rest = lines.slice(maxLines - 1).join(' ')
+  return [...lines.slice(0, maxLines - 1), truncate(instance, rest, size, maxWidth)]
+}
+
 /** Size that makes `str` exactly `targetWidth` wide. */
 export function fitSize(instance, str, targetWidth, tracking = 0) {
   return (targetWidth / measure(instance, str, 100, tracking)) * 100

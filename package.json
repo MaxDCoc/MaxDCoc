@@ -6,7 +6,8 @@
   "scripts": {
     "build:banner": "node scripts/build-banner.mjs",
     "build:stack": "node scripts/build-stack.mjs",
-    "build:cards": "node scripts/build-cards.mjs"
+    "build:cards": "node scripts/build-cards.mjs",
+    "build:projects": "node scripts/build-projects.mjs"
   },
   "devDependencies": {
     "sharp": "^0.33.5",
