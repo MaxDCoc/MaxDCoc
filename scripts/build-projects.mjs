@@ -85,6 +85,37 @@ function climaxArt(t) {
   return out + T('ui', 'the next maintenance date follows from the service type', { x: 200, y: 190, size: 11.5, anchor: 'middle' }, t.ink2)
 }
 
+// DataLeak: inquiries received versus what the listed supply would predict (1.0).
+function dataleakArt(t) {
+  const base = 168
+  const unit = 70
+  const bar = (x, v, label, on) =>
+    `<rect x="${x}" y="${num(base - v * unit)}" width="62" height="${num(v * unit)}" rx="4" fill="${on ? ACCENT : t.ink2}"/>` +
+    T('semi', `${v.toFixed(2)}x`, { x: x + 31, y: v < 1 ? base - v * unit + 22 : base - v * unit - 8, size: 16, anchor: 'middle' }, v < 1 ? t.sunk : t.ink) +
+    T('ui', label, { x: x + 31, y: 186, size: 11.5, anchor: 'middle' }, t.ink2)
+  return (
+    T('ui', 'inquiries vs. what the supply predicts', { x: 200, y: 26, size: 11.5, anchor: 'middle' }, t.ink2) +
+    bar(98, 1.55, 'Corrientes', true) +
+    bar(240, 0.84, 'Resistencia', false) +
+    `<path d="M60 ${base - unit}H340" stroke="${t.ink}" stroke-width="1.5" stroke-dasharray="5 4"/>` +
+    T('ui', 'expected', { x: 340, y: base - unit - 7, size: 11, anchor: 'end' }, t.ink) +
+    `<path d="M60 ${base + 0.5}H340" stroke="${t.line}"/>`
+  )
+}
+
+// DeployFlow: one job, one trace, from the request to the worker.
+function deployflowArt(t) {
+  const node = (x, label, fill, ink) =>
+    `<rect x="${x}" y="70" width="80" height="44" rx="10" fill="${fill}" stroke="${t.line}"/>` +
+    T('semi', label, { x: x + 40, y: 97, size: 12.5, anchor: 'middle' }, ink)
+  let out = node(16, 'API', t.elev, t.ink) + node(112, 'validator', t.elev, t.ink) + node(208, 'RabbitMQ', ACCENT, '#0c0d11') + node(304, 'worker', t.elev, t.ink)
+  for (const x of [98, 194, 290]) out += `<path d="M${x} 92h12" stroke="${ACCENT}" stroke-width="2.5" stroke-linecap="round"/>`
+  out += `<path d="M56 134H344" stroke="${ACCENT}" stroke-width="2" stroke-dasharray="4 5"/>`
+  for (const x of [56, 152, 248, 344]) out += `<circle cx="${x}" cy="134" r="4" fill="${ACCENT}"/>`
+  out += T('ui', 'one trace id across every step', { x: 200, y: 156, size: 11.5, anchor: 'middle' }, t.ink2)
+  return out + T('ui', 'failures: retry queue, then dead letter queue', { x: 200, y: 44, size: 11.5, anchor: 'middle' }, t.ink2)
+}
+
 // ------------------------------------------------------------- featured cards
 
 const FEATURED = [
@@ -95,10 +126,22 @@ const FEATURED = [
     image: (theme) => `locker-${theme}`,
   },
   {
+    slug: 'susi', title: 'SUSI', kind: '1st prize, INARIA 2026',
+    text: 'Sustainability practices become measured, validated indicators, with AI as a copilot and a person deciding.',
+    metric: ['200+', 'projects competed for the AI award'], stack: 'Django · React · PostgreSQL · presented at CoNaIISI',
+    art: pipelineArt,
+  },
+  {
     slug: 'crowdwisdom', title: 'CrowdWisdom', kind: 'data · with a teammate',
     text: 'Does Reddit chatter predict stock moves? Five services tested it. The signal measured attention, not prediction.',
     metric: ['70k', 'mentions labelled by a local LLM'], stack: 'Python · TimescaleDB · Ollama',
     art: correlationArt,
+  },
+  {
+    slug: 'dataleak', title: 'DataLeak', kind: 'data science · team of six',
+    text: 'Where should a real-estate team open in northeast Argentina? A data pipeline, a demand model and an assistant that knows when to abstain.',
+    metric: ['16/18', 'answers right from its SQL assistant'], stack: 'Python · DuckDB · scikit-learn · RAG',
+    art: dataleakArt,
   },
   {
     slug: 'climax', title: 'Climax', kind: 'live app',
@@ -107,10 +150,10 @@ const FEATURED = [
     art: climaxArt,
   },
   {
-    slug: 'susi', title: 'SUSI', kind: 'research at UTN',
-    text: 'Turns university sustainability practices into measured, validated indicators.',
-    metric: ['18', 'publications reviewed to design it'], stack: 'Django · React · PostgreSQL',
-    art: pipelineArt,
+    slug: 'deployflow', title: 'DeployFlow', kind: 'DevOps lab · team',
+    text: 'A deploy is validated, queued and traced across every service. I built the API, the validator and the messaging.',
+    metric: ['3', 'attempts, then a dead letter queue'], stack: 'FastAPI · RabbitMQ · OpenTelemetry · Jaeger',
+    art: deployflowArt,
   },
   {
     slug: 'faro', title: 'Faro', kind: 'AI-assisted first version',
@@ -152,15 +195,15 @@ ${T('ui', p.stack, { x: 20, y: 372, size: 11.5 }, t.ink2)}`
 const TILES = [
   ['carpincho', 'carpincho', 'systems', 'Redis-compatible database in Go: RESP2, sharded keyspace, append-only file. AI-assisted start.'],
   ['cheprecio', 'ChePrecio', 'applied AI', 'Photograph a supermarket label and a vision model says if the price is expensive, normal or cheap.'],
-  ['dataleak', 'DataLeak', 'data', 'A data pipeline, a demand model and an AI assistant that knows when not to answer.'],
-  ['deployflow', 'DeployFlow', 'devops', 'Simulated CI/CD platform: the API answers at once, RabbitMQ carries the work, one trace follows it.'],
-  ['auctions', 'Real-time auctions', 'devops', 'Load balanced behind Traefik with sticky sessions and shipped through a CI/CD pipeline.'],
+  ['auctions', 'Auctions and DevOps', 'devops', 'CI/CD, AWS EC2, Grafana and k6 as DevOps team for two course groups, plus a balanced auction app.'],
   ['c45', 'C4.5 from scratch', 'applied AI', 'A decision tree written without any tree library, compared with Random Forest on heart disease data.'],
   ['voltcare', 'VoltCare Analytics', 'data', 'A data engine, a Go API and Power BI dashboards for an electric-vehicle maintenance provider.'],
   ['la-fabiana', 'La Fabiana', 'web', 'A Power BI report rebuilt as an interactive web dashboard for a care home.'],
   ['flota-ops', 'flota-ops', 'automation', 'Six n8n workflows and a Python ETL for a repair shop that serves company fleets.'],
   ['bottling', 'Bottling line', 'embedded', 'A Raspberry Pi Pico that controls a bottling conveyor and stops it when it detects a jam.'],
   ['pareto-funnel', 'Sales funnel', 'web', 'A funnel wired to GoHighLevel through webhooks, covered by 150 tests.'],
+  ['bienal', 'Bienal del Chaco', 'web', 'An event management platform with real-time voting through QR codes.'],
+  ['portfolio', 'This portfolio', 'web', 'Bilingual React and three.js site with a 3D LockIT! locker and interactive case studies.'],
   ['gis-viewer', 'Web GIS viewer', 'web', 'Map layers, spatial queries and PDF export on a containerised GeoServer and PostGIS stack.'],
 ]
 

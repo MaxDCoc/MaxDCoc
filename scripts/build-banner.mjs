@@ -23,6 +23,7 @@ const H = 420
 // What the locker screen cycles through. Every line is checked against the 26 columns.
 const COLS = 26
 const PHRASES = [
+  ['1ST PRIZE, INARIA 2026', 'ARGENTINE AI AWARD'],
   ['2ND IN THE WORLD', 'HUAWEI ICT COMPETITION'],
   ['DATABASE, API, APP', 'AND THE DEVICE FIRMWARE'],
   ['OPEN TO REMOTE ROLES', 'GRADUATING 2027'],
@@ -101,7 +102,7 @@ function build(theme) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t d">
   <title id="t">Maximiliano Cocito, full stack and embedded developer</title>
-  <desc id="d">Banner with the name, a portrait on an orange locker door, and a dot-matrix screen cycling through: 2nd in the world at the Huawei ICT Competition; database, API, app and device firmware; open to remote roles, graduating 2027.</desc>
+  <desc id="d">Banner with the name, a portrait on an orange locker door, and a dot-matrix screen cycling through: first prize at the INARIA 2026 Argentine AI awards; 2nd in the world at the Huawei ICT Competition; database, API, app and device firmware; open to remote roles, graduating 2027.</desc>
   <defs>
     <radialGradient id="glow" cx="0.86" cy="1" r="0.55">
       <stop offset="0" stop-color="${ACCENT}" stop-opacity="${t.glow}"/>

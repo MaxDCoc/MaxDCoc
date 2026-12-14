@@ -2,14 +2,13 @@
 // No dependencies: Node 20 (fetch) plus the shared helpers in ./lib.
 //   GITHUB_TOKEN=... node scripts/build-cards.mjs
 //
-// Writes assets/cards/activity-{dark,light}.svg: totals, contributions per month with the
-// public repositories started in each one, and code by language. It does not redraw
-// GitHub's own calendar, which already sits right below the README. The SVGs hold no
+// Writes assets/cards/activity-{dark,light}.svg: the year's contribution calendar drawn as
+// an isometric city, flags where public repositories were started, totals and code by language. The SVGs hold no
 // timestamp, so a run that finds nothing new produces identical files and no commit.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { THEMES, ACCENT, xmlEscape, num } from './lib/brand.mjs'
-import { textPath, truncate } from './lib/text.mjs'
+import { textPath } from './lib/text.mjs'
 
 const USER = process.env.PROFILE_USER || 'MaxDCoc'
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN
@@ -79,7 +78,7 @@ const { user } = await graphql(
         totalPullRequestContributions
         contributionCalendar {
           totalContributions
-          weeks { contributionDays { contributionCount date } }
+          weeks { contributionDays { contributionCount date weekday } }
         }
       }
     }
@@ -94,6 +93,7 @@ const months = Array.from({ length: 12 }, (_, i) => {
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11 + i, 1))
   const key = d.toISOString().slice(0, 7)
   return {
+    key,
     label: d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }),
     count: days.filter((x) => x.date.startsWith(key)).reduce((a, x) => a + x.contributionCount, 0),
     started: repos
@@ -114,68 +114,120 @@ const stats = [
 
 const T = (inst, s, o, fill) => `<path d="${textPath(inst, s, o).d}" fill="${fill}"/>`
 
+// ---------------------------------------------------------------- the city
+// One tower per day of the last 53 weeks, drawn isometrically: weeks run to the lower
+// right, weekdays to the lower left. Height is linear in contributions.
+
+const weeks = cc.contributionCalendar.weeks.slice(-53)
+const busy = days.map((d) => d.contributionCount).filter(Boolean).sort((a, b) => a - b)
+const cuts = [0.25, 0.5, 0.75].map((q) => busy[Math.floor(q * (busy.length - 1))] ?? 1)
+const record = Math.max(...busy, 1)
+
+const shade = (hex, f) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('')
+
 function activity(t) {
   const W = 800
-  const H = 372
-  const bar = t.name === 'light' ? '#c55a06' : ACCENT // darker on light for 3:1 contrast
-  let body = T('semi', 'Last 12 months', { x: 24, y: 34, size: 14.5 }, t.accentText)
-  stats.forEach((s, i) => {
-    const x = 24 + i * 108
-    body += T('display', String(s.n), { x, y: 82, size: 38 }, t.ink)
-    body += T('ui', s.label, { x, y: 101, size: 11.5 }, t.ink2)
-  })
+  const H = 462
+  const light = t.name === 'light'
+  const ramp = light ? ['#ffc07f', '#ff9533', '#e26a00', '#a34400'] : ['#7a3a0c', '#b3530b', '#ec7410', '#ff9330']
+  const ground = light ? '#dfe2e7' : '#22252c'
+  const cw = 12.4
+  const ch = 5.6
+  const x0 = 24 + 7 * cw
+  const y0 = 100
+  const at = (w, d) => [x0 + (w - d) * cw, y0 + (w + d) * ch]
+  const quad = (pts, fill) => `<path d="M${pts.map(([x, y]) => `${num(x)} ${num(y)}`).join('L')}Z" fill="${fill}"/>`
 
-  body += T('semi', 'Code by language', { x: 500, y: 34, size: 14.5 }, t.accentText)
-  topLangs.forEach((l, i) => {
-    const y = 56 + i * 18
-    body += T('ui', l.name, { x: 500, y: y + 4, size: 12 }, t.ink)
-    body += `<rect x="588" y="${y - 3}" width="136" height="7" rx="3.5" fill="${t.track}"/>`
-    body += `<rect x="588" y="${y - 3}" width="${num(Math.max(7, (l.pct / topLangs[0].pct) * 136))}" height="7" rx="3.5" fill="${bar}"/>`
-    body += T('ui', `${Math.round(l.pct)}%`, { x: 776, y: y + 4, size: 11.5, anchor: 'end' }, t.ink2)
-  })
+  const cells = weeks.flatMap((week, w) => week.contributionDays.map((day) => ({ w, d: day.weekday, n: day.contributionCount })))
+  cells.sort((a, b) => a.w + a.d - (b.w + b.d) || a.w - b.w)
 
-  const base = 280
-  const plot = 128
-  const step = 60
-  const peak = Math.max(...months.map((m) => m.count), 1)
-  const unit = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find((u) => u * 2 >= peak) ?? peak / 2
-  const top = unit * 2
-  for (const v of [0, unit, top]) {
-    const y = base - (v / top) * plot
-    body += `<path d="M56 ${num(y)}H776" stroke="${t.line}"/>`
-    body += T('ui', String(v), { x: 46, y: y + 4, size: 10.5, anchor: 'end' }, t.ink2)
+  let city = ''
+  let beacon = ''
+  for (const c of cells) {
+    const [x, y] = at(c.w, c.d)
+    const hw = cw * 0.86
+    const hh = ch * 0.86
+    const top = [x, y + (ch - hh)]
+    const right = [x + hw, y + ch]
+    const bottom = [x, y + ch + hh]
+    const left = [x - hw, y + ch]
+    if (!c.n) {
+      city += quad([top, right, bottom, left], ground)
+      continue
+    }
+    const h = Math.max(4, (c.n / record) * 82)
+    const fill = ramp[cuts.filter((v) => c.n > v).length]
+    const up = ([px, py]) => [px, py - h]
+    city +=
+      `<g class="b" style="animation-delay:${c.w * 22}ms">` +
+      quad([left, bottom, up(bottom), up(left)], shade(fill, 0.72)) +
+      quad([bottom, right, up(right), up(bottom)], shade(fill, 0.54)) +
+      quad([up(top), up(right), up(bottom), up(left)], fill) +
+      '</g>'
+    if (c.n === record && !beacon) beacon = `<circle class="beacon" cx="${num(x)}" cy="${num(y + ch - h - 7)}" r="3.5" fill="${light ? '#a84500' : '#ffd2a8'}"/>`
   }
-  months.forEach((m, i) => {
-    const x = 56 + i * step + (step - 34) / 2
-    const h = (m.count / top) * plot
-    if (h > 0) {
-      const r = Math.min(4, h)
-      const y = base - h
-      body += `<path d="M${num(x)} ${base}V${num(y + r)}Q${num(x)} ${num(y)} ${num(x + r)} ${num(y)}H${num(x + 34 - r)}Q${num(x + 34)} ${num(y)} ${num(x + 34)} ${num(y + r)}V${base}Z" fill="${bar}"/>`
-    }
-    // Label only the peak and the current month; the grid carries the rest.
-    if (m.count === peak || i === months.length - 1) {
-      body += T('semi', String(m.count), { x: x + 17, y: base - h - 7, size: 12, anchor: 'middle' }, t.ink)
-    }
-    const cx = x + 17
-    body += T('ui', m.label, { x: cx, y: 298, size: 11.5, anchor: 'middle' }, t.ink2)
-    m.started.forEach((name, k) => {
-      body += T('ui', truncate('ui', name, 10.5, step - 3), { x: cx, y: 318 + k * 15, size: 10.5, anchor: 'middle' }, t.accentText)
-    })
+
+  // Month names along the front edge; a flag where public repositories were started.
+  let marks = ''
+  let flags = ''
+  let lift = 0
+  let east = 0
+  months.forEach((m) => {
+    const w = weeks.findIndex((week) => week.contributionDays.some((d) => d.date === `${m.key}-01`))
+    if (w < 0) return
+    const [fx, fy] = at(w + 1, 7)
+    marks += T('ui', m.label, { x: fx - 4, y: fy + 13, size: 10.5, anchor: 'end' }, t.ink2)
+    if (!m.started.length) return
+    const [px, py] = at(w + 1.5, 0)
+    // Flags on the right half get their own rows between the totals and the tallest towers.
+    const leftSide = px > 520
+    const tip = leftSide ? 172 + 26 * east++ : py - (lift++ % 2 ? 96 : 62)
+    flags +=
+      `<path d="M${num(px)} ${num(py)}V${num(tip)}" stroke="${t.ink2}" stroke-width="1" stroke-dasharray="2 3"/>` +
+      `<circle cx="${num(px)}" cy="${num(tip)}" r="2.5" fill="${t.accentText}"/>` +
+      T('semi', m.started.join(' · '), { x: px + (leftSide ? -8 : 8), y: tip + 4, size: 11.5, anchor: leftSide ? 'end' : 'start' }, t.ink)
   })
-  body += T('ui', 'contributions per month; under each one, the public repositories started then', { x: 24, y: 359, size: 11 }, t.ink2)
+
+  let body = T('semi', 'Last 12 months', { x: 24, y: 34, size: 14.5 }, t.accentText)
+  body += T('ui', 'one tower per day; flags mark new public repositories', { x: 24, y: 52, size: 11.5 }, t.ink2)
+  stats.forEach((s, i) => {
+    const x = 488 + (i % 2) * 150
+    const y = 58 + Math.floor(i / 2) * 58
+    body += T('display', String(s.n), { x, y, size: 36 }, t.ink)
+    body += T('ui', s.label, { x, y: y + 17, size: 11.5 }, t.ink2)
+  })
+
+  body += T('semi', 'Code by language', { x: 24, y: 362, size: 13.5 }, t.accentText)
+  topLangs.forEach((l, i) => {
+    const y = 384 + i * 19
+    body += T('ui', l.name, { x: 24, y: y + 4, size: 12 }, t.ink)
+    body += `<rect x="108" y="${y - 3}" width="126" height="7" rx="3.5" fill="${t.track}"/>`
+    body += `<rect x="108" y="${y - 3}" width="${num(Math.max(7, (l.pct / topLangs[0].pct) * 126))}" height="7" rx="3.5" fill="${light ? '#c55a06' : ACCENT}"/>`
+    body += T('ui', `${Math.round(l.pct)}%`, { x: 268, y: y + 4, size: 11.5, anchor: 'end' }, t.ink2)
+  })
 
   const desc =
     stats.map((s) => `${s.n} ${s.label}`).join(', ') +
-    '. By month: ' +
+    `. Busiest day: ${record} contributions. By month: ` +
     months.map((m) => `${m.label} ${m.count}${m.started.length ? ` (${m.started.join(', ')})` : ''}`).join(', ') +
     '. Languages: ' +
     topLangs.map((l) => `${l.name} ${Math.round(l.pct)}%`).join(', ') +
     '.'
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t d">
-  <title id="t">GitHub activity, last 12 months</title>
+  <title id="t">A year of contributions drawn as a city</title>
   <desc id="d">${xmlEscape(desc)}</desc>
+  <style>
+    @keyframes rise{from{opacity:.45;transform:translateY(12px)}to{opacity:1;transform:none}}
+    @keyframes blink{0%,55%{opacity:1}56%,100%{opacity:.15}}
+    .b{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+    .beacon{animation:blink 1.4s step-end infinite}
+    @media (prefers-reduced-motion:reduce){.b,.beacon{animation:none}}
+  </style>
   <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="18" fill="${t.elev}" stroke="${t.line}"/>
+  ${city}
+  ${beacon}
+  ${flags}
+  ${marks}
   ${body}
 </svg>
 `

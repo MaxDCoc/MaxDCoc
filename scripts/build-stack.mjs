@@ -11,52 +11,45 @@ import { textPath, measure } from './lib/text.mjs'
 const GROUPS = [
   {
     name: 'Languages',
-    items: [
-      ['TypeScript', 'siTypescript'], ['JavaScript', 'siJavascript'], ['Python', 'siPython'], ['Go', 'siGo'],
-      ['C++', 'siCplusplus'], ['C#', null], ['SQL', null], ['Bash', 'siGnubash'],
-    ],
+    items: [['TypeScript', 'siTypescript'], ['JavaScript', 'siJavascript'], ['Python', 'siPython'], ['Go', 'siGo'], ['C++', 'siCplusplus'], ['C#', null], ['SQL', null], ['Bash', 'siGnubash']],
   },
   {
     name: 'Backend',
-    items: [
-      ['NestJS', 'siNestjs'], ['FastAPI', 'siFastapi'], ['Django', 'siDjango'], ['Fastify', 'siFastify'],
-      ['Express', 'siExpress'], ['Prisma', 'siPrisma'], ['RabbitMQ', 'siRabbitmq'],
-    ],
+    items: [['NestJS', 'siNestjs'], ['FastAPI', 'siFastapi'], ['Django REST', 'siDjango'], ['Fastify', 'siFastify'], ['Express', 'siExpress'], ['Prisma', 'siPrisma'], ['TypeORM', 'siTypeorm'], ['SQLAlchemy', 'siSqlalchemy'], ['Alembic', null], ['.NET / Blazor', 'siDotnet'], ['Socket.IO', 'siSocketdotio'], ['JWT', 'siJsonwebtokens'], ['RabbitMQ', 'siRabbitmq']],
   },
   {
     name: 'Web and mobile',
-    items: [
-      ['React', 'siReact'], ['Next.js', 'siNextdotjs'], ['Expo', 'siExpo'], ['Svelte', 'siSvelte'],
-      ['Tailwind CSS', 'siTailwindcss'], ['three.js', 'siThreedotjs'],
-    ],
+    items: [['React', 'siReact'], ['React Native', null], ['Expo', 'siExpo'], ['Next.js', 'siNextdotjs'], ['Svelte', 'siSvelte'], ['Vite', 'siVite'], ['Tailwind CSS', 'siTailwindcss'], ['PWA', 'siPwa'], ['three.js', 'siThreedotjs'], ['GSAP', 'siGreensock']],
   },
   {
-    name: 'Data and AI',
-    items: [
-      ['PostgreSQL', 'siPostgresql'], ['TimescaleDB', 'siTimescale'], ['MySQL', 'siMysql'], ['Redis', 'siRedis'],
-      ['Supabase', 'siSupabase'], ['pandas', 'siPandas'], ['scikit-learn', 'siScikitlearn'], ['Ollama', 'siOllama'],
-      ['Anthropic API', 'siAnthropic'], ['MCP', null],
-    ],
+    name: 'Databases',
+    items: [['PostgreSQL', 'siPostgresql'], ['TimescaleDB', 'siTimescale'], ['MySQL', 'siMysql'], ['MariaDB', 'siMariadb'], ['SQL Server', null], ['Supabase', 'siSupabase'], ['Redis', 'siRedis'], ['PostGIS', null], ['DuckDB', 'siDuckdb']],
   },
   {
     name: 'DevOps',
-    items: [
-      ['Docker', 'siDocker'], ['GitHub Actions', 'siGithubactions'], ['Linux', 'siLinux'],
-      ['Traefik', 'siTraefikproxy'], ['Prometheus', 'siPrometheus'], ['Semgrep', null], ['Vercel', 'siVercel'],
-    ],
+    items: [['Docker', 'siDocker'], ['GitHub Actions', 'siGithubactions'], ['Traefik', 'siTraefikproxy'], ['Linux', 'siLinux'], ['AWS EC2', null], ['Prometheus', 'siPrometheus'], ['Grafana', 'siGrafana'], ['OpenTelemetry', 'siOpentelemetry'], ['Jaeger', 'siJaeger'], ['k6', 'siK6'], ['Semgrep', null], ['Vercel', 'siVercel'], ['Railway', 'siRailway']],
   },
   {
     name: 'Embedded',
-    items: [
-      ['ESP32', 'siEspressif'], ['Raspberry Pi Pico', 'siRaspberrypi'], ['MQTT', 'siMqtt'],
-      ['Arduino', 'siArduino'], ['OpenPLC', null], ['Blender', 'siBlender'],
-    ],
+    items: [['ESP32', 'siEspressif'], ['Raspberry Pi Pico', 'siRaspberrypi'], ['MQTT', 'siMqtt'], ['Arduino', 'siArduino'], ['OpenPLC', null], ['CircuitPython', null], ['Blender', 'siBlender']],
+  },
+  {
+    name: 'Data and AI',
+    items: [['pandas', 'siPandas'], ['NumPy', 'siNumpy'], ['scikit-learn', 'siScikitlearn'], ['RAG', null], ['Text-to-SQL', null], ['Embeddings', null], ['Ollama', 'siOllama'], ['Anthropic API', 'siAnthropic'], ['MCP', null], ['Power BI', null], ['ECharts', 'siApacheecharts']],
+  },
+  {
+    name: 'Testing',
+    items: [['pytest', 'siPytest'], ['Vitest', 'siVitest'], ['Jest', 'siJest'], ['Playwright', null]],
+  },
+  {
+    name: 'Automation and work',
+    items: [['n8n', 'siN8n'], ['GoHighLevel', null], ['Webhooks', null], ['Git', 'siGit'], ['Scrum', null], ['Jira', 'siJira'], ['Trello', 'siTrello'], ['ClickUp', 'siClickup']],
   },
 ]
 
 const W = 800
 const PAD = 24
-const LABEL_COL = 150 // width reserved for the group name
+const LABEL_COL = 168 // width reserved for the group name
 const X0 = PAD + LABEL_COL + 8
 const RIGHT = W - PAD
 const ICON = 20
@@ -75,7 +68,6 @@ function layout() {
     let line = 0
     for (const [label, key] of g.items) {
       const icon = key ? si[key] : null
-      if (key && !icon) throw new Error(`Simple Icons has no ${key}`)
       const w = (icon ? ICON : 8) + GAP_ICON + measure('ui', label, FONT)
       if (x + w > RIGHT) {
         x = X0
