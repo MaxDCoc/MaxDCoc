@@ -11,12 +11,12 @@
 
 I build the whole system: the database, the API, the app and, when it needs one, the firmware of the device. **Open to remote full stack or embedded roles**, from Argentina (GMT-3), which overlaps US and European working hours.
 
-| Now | Track record |
+| Track record | Now |
 | :-- | :-- |
-| Final year of Information Systems Engineering at UTN Resistencia, graduating in 2027 | **1st**, INARIA Award for Argentine AI 2026, Innovation for the Planet, with SUSI (200+ projects) |
-| Paid research fellow at UTN for two years, building SUSI and presenting it at CoNaIISI 2026 | **2nd in the world**, Huawei ICT Competition 2024/2025 Global Final, Shenzhen: 179 teams from 48 countries, out of 210,000+ participants |
-| Spanish (native) and English (C1) | **1st in Argentina and Latin America** in the same competition |
-| Huawei HCIA certified in openEuler, openGauss and Kunpeng (2025) | **2nd**, Rally Latinoamericano de Innovación 2023 |
+| **1st**, INARIA Award for Argentine AI 2026, Innovation for the Planet, with SUSI (200+ projects) | Final year of Information Systems Engineering at UTN Resistencia, graduating in 2027 |
+| **2nd in the world**, Huawei ICT Competition 2024/2025 Global Final, Shenzhen: 179 teams from 48 countries, out of 210,000+ participants | Paid research fellow at UTN for two years, building SUSI and presenting it at CoNaIISI 2026 |
+| **1st in Argentina and Latin America** in the same competition | Spanish (native) and English (C1) |
+| **2nd**, Rally Latinoamericano de Innovación 2023 | Huawei HCIA certified in openEuler, openGauss and Kunpeng (2025) |
 
 **Two papers submitted to CoNaIISI 2026:** *Decoupling delivery from collection: design of an open smart-locker network for Argentine last-mile logistics* and *The wisdom of crowds on Reddit: measuring its impact on the stock market*.
 
@@ -26,11 +26,19 @@ Every card opens its case study, with the decisions behind it and the code where
 
 <p align="center">
   <a href="https://maxcocito.vercel.app/work/lockit"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-lockit-dark.svg"><img src="assets/projects/card-lockit-light.svg" alt="LockIT!, final degree project: a smart locker network for last-mile delivery, from the database to the servo that opens the door." width="400"></picture></a>
-  <a href="https://maxcocito.vercel.app/work/susi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-susi-dark.svg"><img src="assets/projects/card-susi-light.svg" alt="SUSI, first prize at INARIA 2026: sustainability practices become measured, validated indicators, with AI as a copilot." width="400"></picture></a>
-  <a href="https://maxcocito.vercel.app/work/crowdwisdom"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-crowdwisdom-dark.svg"><img src="assets/projects/card-crowdwisdom-light.svg" alt="CrowdWisdom: does Reddit chatter predict stock moves? A +55% backtest was thrown out because the signal measured attention, not prediction." width="400"></picture></a>
-  <a href="https://maxcocito.vercel.app/work/dataleak"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-dataleak-dark.svg"><img src="assets/projects/card-dataleak-light.svg" alt="DataLeak, a data science team project: a data pipeline, a demand model and a read-only SQL assistant that abstains." width="400"></picture></a>
-  <a href="https://maxcocito.vercel.app/work/climax"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-climax-dark.svg"><img src="assets/projects/card-climax-light.svg" alt="Climax: a live app for an independent refrigeration technician who ran his business from WhatsApp and memory." width="400"></picture></a>
   <a href="https://maxcocito.vercel.app/work/deployflow"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-deployflow-dark.svg"><img src="assets/projects/card-deployflow-light.svg" alt="DeployFlow, a DevOps team lab: validated, queued and traced deploys with RabbitMQ and OpenTelemetry." width="400"></picture></a>
+  <a href="https://maxcocito.vercel.app/work/dataleak"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-dataleak-dark.svg"><img src="assets/projects/card-dataleak-light.svg" alt="DataLeak, a data science team project: a data pipeline, a demand model and a read-only SQL assistant that abstains." width="400"></picture></a>
+  <a href="https://maxcocito.vercel.app/work/susi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-susi-dark.svg"><img src="assets/projects/card-susi-light.svg" alt="SUSI, first prize at INARIA 2026: sustainability practices become measured, validated indicators, with AI as a copilot." width="400"></picture></a>
+</p>
+
+<details>
+<summary><b>More projects</b>: four more case studies and twelve smaller builds</summary>
+
+<br>
+
+<p align="center">
+  <a href="https://maxcocito.vercel.app/work/crowdwisdom"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-crowdwisdom-dark.svg"><img src="assets/projects/card-crowdwisdom-light.svg" alt="CrowdWisdom: does Reddit chatter predict stock moves? A +55% backtest was thrown out because the signal measured attention, not prediction." width="400"></picture></a>
+  <a href="https://maxcocito.vercel.app/work/climax"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-climax-dark.svg"><img src="assets/projects/card-climax-light.svg" alt="Climax: a live app for an independent refrigeration technician who ran his business from WhatsApp and memory." width="400"></picture></a>
   <a href="https://maxcocito.vercel.app/work/faro"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-faro-dark.svg"><img src="assets/projects/card-faro-light.svg" alt="Faro, first version built with AI assistance: an uptime monitor with public status pages." width="400"></picture></a>
   <a href="https://github.com/MaxDCoc/analizador-servicios"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/card-cuentas-claras-dark.svg"><img src="assets/projects/card-cuentas-claras-light.svg" alt="Cuentas claras, an MCP server and local web panel: reads utility bills and card statements, explains why they went up and plans the way out of debt." width="400"></picture></a>
 </p>
@@ -52,6 +60,8 @@ Every card opens its case study, with the decisions behind it and the code where
 
 <p align="center"><sub>Also: a <a href="https://github.com/MaxDCoc/CRUD_TallerMecanico_2024">repair shop system</a> in Blazor, and UTN coursework in <a href="https://github.com/MaxDCoc/ParserLexer_2023">C</a> and <a href="https://github.com/MaxDCoc/LabPascal_2022">Pascal</a>.</sub></p>
 
+</details>
+
 ## Activity
 
 <p align="center">
@@ -63,12 +73,25 @@ Every card opens its case study, with the decisions behind it and the code where
 
 ## Toolbox
 
+**Languages** &nbsp; TypeScript · Python · Go · C++ · C# · SQL<br>
+**Web and backend** &nbsp; React · Next.js · NestJS · FastAPI · Prisma · Tailwind CSS<br>
+**Data and AI** &nbsp; PostgreSQL · Redis · pandas · scikit-learn · RAG · Text-to-SQL · MCP<br>
+**DevOps** &nbsp; Docker · GitHub Actions · AWS EC2 · Grafana · OpenTelemetry<br>
+**Embedded** &nbsp; ESP32 · Raspberry Pi Pico · MQTT · CircuitPython
+
+<details>
+<summary><b>Full toolbox by layer</b></summary>
+
+<br>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
     <img src="assets/stack-light.svg" alt="Tools by layer. Languages: TypeScript, JavaScript, Python, Go, C++, C#, SQL, Bash. Backend: NestJS, FastAPI, Django REST, Fastify, Express, Prisma, TypeORM, SQLAlchemy, Alembic, .NET / Blazor, Socket.IO, JWT, RabbitMQ. Web and mobile: React, React Native, Expo, Next.js, Svelte, Vite, Tailwind CSS, PWA, three.js, GSAP. Databases: PostgreSQL, TimescaleDB, MySQL, MariaDB, SQL Server, Supabase, Redis, PostGIS, DuckDB. DevOps: Docker, GitHub Actions, Traefik, Linux, AWS EC2, Prometheus, Grafana, OpenTelemetry, Jaeger, k6, Semgrep, Vercel, Railway. Embedded: ESP32, Raspberry Pi Pico, MQTT, Arduino, OpenPLC, CircuitPython, Blender. Data and AI: pandas, NumPy, scikit-learn, RAG, Text-to-SQL, Embeddings, Ollama, Anthropic API, MCP, Power BI, ECharts. Testing: pytest, Vitest, Jest, Playwright. Automation and work: n8n, GoHighLevel, Webhooks, Git, Scrum, Jira, Trello, ClickUp." width="100%">
   </picture>
 </p>
+
+</details>
 
 **Off the clock:** football on weekends, the gym during the week, Boca Juniors (long-suffering, like everyone else), video games and side projects I swear I will finish.
 

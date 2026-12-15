@@ -1,41 +1,90 @@
 // Text as SVG outlines. Reads bricolage.json (made by tools/extract-glyphs.py) and
 // lays out a string with kerning, so no font has to exist where the SVG is shown.
 import { readFileSync } from 'node:fs'
-// One decimal is plenty for outlines drawn at 12 to 120 px, and it halves the file size.
-const num = (n) => {
-  const r = Math.round(n * 10) / 10
-  return Object.is(r, -0) ? '0' : String(r)
+// One decimal is plenty for outlines drawn at 12 to 120 px. Leading zeros are dropped (".5").
+const r1 = (n) => Math.round(n * 10) / 10
+const fmt = (n) => {
+  const r = r1(n)
+  return r === 0 ? '0' : String(r).replace(/^(-?)0\./, '$1.')
 }
 
 const font = JSON.parse(readFileSync(new URL('./bricolage.json', import.meta.url), 'utf8'))
-const ARITY = { M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, Z: 0 }
 const TOKEN = /([MLHVCQZ])|(-?\d+(?:\.\d+)?)/g
 
-// Scales a glyph outline (font units, y already flipped) and moves it to (dx, dy).
+// Joins path tokens with the fewest separators: none around letters, a space between two
+// numbers unless the second one starts with a minus sign.
+const join = (parts) =>
+  parts.reduce((s, p) => {
+    if (!s) return p
+    const letter = /^[a-zA-Z]/.test(p) || /[a-zA-Z]$/.test(s)
+    return s + (letter || p.startsWith('-') ? '' : ' ') + p
+  }, '')
+
+/**
+ * Scales a glyph outline (font units, y already flipped) and moves it to (dx, dy).
+ * Each contour starts with an absolute M at the final position; everything after it is
+ * relative and computed from glyph-local coordinates, so the same letter at the same size
+ * always produces the same string. That is what lets gzip fold the repeated letters.
+ */
 function place(d, scale, dx, dy) {
   const tokens = [...d.matchAll(TOKEN)].map((m) => m[1] ?? Number(m[2]))
-  let out = ''
+  const out = []
   let i = 0
-  const args = (cmd) => {
-    const parts = []
-    for (let k = 0; k < ARITY[cmd]; k++) {
-      const v = tokens[i++]
-      if (cmd === 'H') parts.push(num(v * scale + dx))
-      else if (cmd === 'V') parts.push(num(v * scale + dy))
-      else parts.push(num(v * scale + (k % 2 === 0 ? dx : dy)))
+  let last = ''
+  let cx = 0
+  let cy = 0
+  let sx = 0
+  let sy = 0
+  const pt = () => {
+    const x = r1(tokens[i++] * scale)
+    const y = r1(tokens[i++] * scale)
+    return [x, y]
+  }
+  const emit = (cmd, nums) => {
+    if (cmd !== last || cmd === 'M') out.push(cmd)
+    last = cmd
+    out.push(...nums.map(fmt))
+  }
+  const run = (cmd) => {
+    if (cmd === 'M') {
+      const [x, y] = pt()
+      emit('M', [x + dx, y + dy])
+      ;[cx, cy, sx, sy] = [x, y, x, y]
+    } else if (cmd === 'L') {
+      const [x, y] = pt()
+      emit('l', [x - cx, y - cy])
+      ;[cx, cy] = [x, y]
+    } else if (cmd === 'H') {
+      const x = r1(tokens[i++] * scale)
+      emit('h', [x - cx])
+      cx = x
+    } else if (cmd === 'V') {
+      const y = r1(tokens[i++] * scale)
+      emit('v', [y - cy])
+      cy = y
+    } else if (cmd === 'C') {
+      const a = pt(), b = pt(), c = pt()
+      emit('c', [a[0] - cx, a[1] - cy, b[0] - cx, b[1] - cy, c[0] - cx, c[1] - cy])
+      ;[cx, cy] = c
+    } else if (cmd === 'Q') {
+      const a = pt(), b = pt()
+      emit('q', [a[0] - cx, a[1] - cy, b[0] - cx, b[1] - cy])
+      ;[cx, cy] = b
     }
-    return parts.join(' ')
   }
   while (i < tokens.length) {
     const cmd = tokens[i++]
-    out += cmd
-    if (cmd === 'Z') continue
-    out += args(cmd)
+    if (cmd === 'Z') {
+      emit('z', [])
+      ;[cx, cy] = [sx, sy]
+      continue
+    }
+    run(cmd)
     // SVGPathPen drops the letter when a command repeats ("M1 0 125 -262" = M then L).
     const repeat = cmd === 'M' ? 'L' : cmd
-    while (typeof tokens[i] === 'number') out += repeat + args(repeat)
+    while (typeof tokens[i] === 'number') run(repeat)
   }
-  return out
+  return join(out)
 }
 
 function glyphFor(inst, ch) {
